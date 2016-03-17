@@ -110,6 +110,24 @@
 <dt id="openml.OpenMLTask">
 <em class="property">class </em><code class="descclassname">openml.</code><code class="descname">OpenMLTask</code><span class="sig-paren">(</span><em>task_id</em>, <em>task_type</em>, <em>data_set_id</em>, <em>target_feature</em>, <em>estimation_procedure_type</em>, <em>data_splits_url</em>, <em>estimation_parameters</em>, <em>evaluation_measure</em>, <em>cost_matrix</em>, <em>api_connector</em>, <em>class_labels=None</em><span class="sig-paren">)</span><a class="headerlink" href="#openml.OpenMLTask" title="Permalink to this definition">¶</a></dt>
 <dd><dl class="method">
+<dt id="openml.OpenMLTask.download_split">
+<code class="descname">download_split</code><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#openml.OpenMLTask.download_split" title="Permalink to this definition">¶</a></dt>
+<dd><p>Download the OpenML split for a given task.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><p class="first"><strong>task_id</strong> : Task</p>
+<blockquote class="last">
+<div><p>An entity of <code class="xref py py-class docutils literal"><span class="pre">pyMetaLearn.entities.task.Task</span></code>.</p>
+</div></blockquote>
+</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
 <dt id="openml.OpenMLTask.evaluate">
 <code class="descname">evaluate</code><span class="sig-paren">(</span><em>algo</em><span class="sig-paren">)</span><a class="headerlink" href="#openml.OpenMLTask.evaluate" title="Permalink to this definition">¶</a></dt>
 <dd><p>Evaluate an algorithm on the test data.</p>
