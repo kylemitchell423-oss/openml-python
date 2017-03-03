@@ -11,16 +11,17 @@ import scipy.sparse
 
 import openml
 from openml import OpenMLDataset
-from openml.exceptions import OpenMLCacheException
+from openml.exceptions import OpenMLCacheException, PyOpenMLError
 from openml.util import is_string
 from openml.testing import TestBase
 
 from openml.datasets.functions import (_get_cached_dataset,
+                                       _get_cached_dataset_features,
                                        _get_cached_datasets,
                                        _get_dataset_description,
                                        _get_dataset_arff,
                                        _get_dataset_features,
-                                       _get_dataset_qualities)
+                                       _get_dataset_qualities, get_dataset)
 
 
 class TestOpenMLDataset(TestBase):
@@ -44,7 +45,10 @@ class TestOpenMLDataset(TestBase):
     def test__get_cached_dataset(self, ):
         openml.config.set_cache_directory(self.static_cache_dir)
         dataset = _get_cached_dataset(2)
+        features = _get_cached_dataset_features(2)
         self.assertIsInstance(dataset, OpenMLDataset)
+        self.assertTrue(len(dataset.features) > 0)
+        self.assertTrue(len(dataset.features) == len(features))
 
     def test_get_chached_dataset_description(self):
         openml.config.set_cache_directory(self.static_cache_dir)
@@ -71,13 +75,7 @@ class TestOpenMLDataset(TestBase):
                                 openml.datasets.functions._get_cached_dataset_arff,
                                 3)
 
-    def test_list_datasets(self):
-        # We can only perform a smoke test here because we test on dynamic
-        # data from the internet...
-        datasets = openml.datasets.list_datasets()
-        # 1087 as the number of datasets on openml.org
-        self.assertGreaterEqual(len(datasets), 1087)
-        for dataset in datasets:
+    def _check_dataset(self, dataset):
             self.assertEqual(type(dataset), dict)
             self.assertGreaterEqual(len(dataset), 2)
             self.assertIn('did', dataset)
@@ -87,18 +85,29 @@ class TestOpenMLDataset(TestBase):
             self.assertIn(dataset['status'], ['in_preparation', 'active',
                                               'deactivated'])
 
+    def test_list_datasets(self):
+        # We can only perform a smoke test here because we test on dynamic
+        # data from the internet...
+        datasets = openml.datasets.list_datasets()
+        # 1087 as the number of datasets on openml.org
+        self.assertGreaterEqual(len(datasets), 1087)
+        for did in datasets:
+            self._check_dataset(datasets[did])
+
     def test_list_datasets_by_tag(self):
-        datasets = openml.datasets.list_datasets_by_tag('uci')
+        datasets = openml.datasets.list_datasets(tag='uci')
         self.assertGreaterEqual(len(datasets), 5)
-        for dataset in datasets:
-            self.assertEqual(type(dataset), dict)
-            self.assertGreaterEqual(len(dataset), 2)
-            self.assertIn('did', dataset)
-            self.assertIsInstance(dataset['did'], int)
-            self.assertIn('status', dataset)
-            self.assertTrue(is_string(dataset['status']))
-            self.assertIn(dataset['status'], ['in_preparation', 'active',
-                                              'deactivated'])
+        for did in datasets:
+            self._check_dataset(datasets[did])
+
+    def test_list_datasets_paginate(self):
+        size = 10
+        max = 100
+        for i in range(0, max, size):
+            datasets = openml.datasets.list_datasets(offset=i, size=size)
+            self.assertGreaterEqual(size, len(datasets))
+            for did in datasets:
+                self._check_dataset(datasets[did])
 
     @unittest.skip('See https://github.com/openml/openml-python/issues/149')
     def test_check_datasets_active(self):
@@ -142,6 +151,11 @@ class TestOpenMLDataset(TestBase):
             openml.config.get_cache_directory(), "datasets", "1", "features.xml")))
         self.assertTrue(os.path.exists(os.path.join(
             openml.config.get_cache_directory(), "datasets", "1", "qualities.xml")))
+
+    def test_get_dataset_with_string(self):
+        dataset = openml.datasets.get_dataset(373)
+        self.assertRaises(PyOpenMLError, dataset._get_arff, 'arff')
+        self.assertRaises(PyOpenMLError, dataset.get_data)
 
     def test_get_dataset_sparse(self):
         dataset = openml.datasets.get_dataset(1571)
